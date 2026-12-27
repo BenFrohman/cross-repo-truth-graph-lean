@@ -1,0 +1,26 @@
+name: Truth Graph CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  python-verifier:
+    name: Snapshot verification, drift/ablation tests, and 500-case fuzz suite
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install --upgrade pytest
+
+      - name: Verify 11-repository truth graph snapshot
+        run: python3 src/truth_graph_verifier.py --verify-snapshot graph/program_truth_graph.json
+
+      - name: Run pytest suite (D1-D8 drift, A1-A8 ablations, 500 fuzz cases)
+        run: pytest -v

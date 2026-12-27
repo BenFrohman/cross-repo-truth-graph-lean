@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, formalization, or cross-repo truth graph verifier, please cite it using these metadata."
+type: software
+title: "Cross-Repo Truth Graph: Machine-Checked Zero-Drift Verification Across a Multi-Repository Lean 4 and Zenodo Research Program"
+version: 1.0.0
+date-released: "2026-12-27"
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/cross-repo-truth-graph-lean"
+url: "https://github.com/BenFrohman/cross-repo-truth-graph-lean"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+keywords:
+  - Lean 4
+  - formal verification
+  - provenance graph
+  - continuous integration
+  - Zenodo
+  - reproducibility
+  - semantics lock

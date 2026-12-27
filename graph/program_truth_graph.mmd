@@ -1,0 +1,31 @@
+graph LR
+  %% Cross-Repo Truth Graph — Benjamin Stanley Frohman (ORCID 0009-0006-7068-3718)
+  N1["N1: p2q-regime2<br/>v1.6.4 | 178 thms | 103 l4c<br/>DOI 25687071"]
+  N2["N2: openai-bsd-adversarial-audit<br/>v1.0.0 | 13 thms | 6 l4c<br/>DOI 25686806"]
+  N3["N3: bsd-hardened-formalization<br/>v1.0.0 | 21 thms | 7 l4c<br/>DOI 25687146"]
+  N4["N4: verified-softmax-kernel-lean<br/>v1.0.0 | 31 thms | 5 l4c<br/>DOI 25689151"]
+  N5["N5: cleanroom-ioannidis-ppv-audit<br/>v1.0.0 | 45 thms | 6 l4c<br/>DOI 25689909"]
+  N6["N6: verified-wasm-packet-filter-lean<br/>v1.0.0 | 48 thms | 8 l4c<br/>DOI 25690887"]
+  N7["N7: certified-pde-optimal-control-twin<br/>v1.0.0 | 48 thms | 6 l4c<br/>DOI 25691968"]
+  N8["N8: verified-ml-dsa-pq-audit-lean<br/>v1.0.0 | 60 thms | 7 l4c<br/>DOI 25693126"]
+  N9["N9: mathlib-spectral-localization-lean<br/>v1.0.0 | 46 thms | 8 l4c<br/>DOI 25694035"]
+  N10["N10: anti-reward-hacking-gauntlet-lean<br/>v1.0.0 | 54 thms | 6 l4c<br/>DOI 25694872"]
+  N11["N11: spec-to-ci-hardware-lean<br/>v1.0.0 | 53 thms | 8 l4c<br/>DOI 25696094"]
+  N3 ==>|continues| N2
+  N10 ==>|continues| N2
+  N11 ==>|continues| N7
+  N3 -->|cites| N2
+  N10 -->|cites| N5
+  N11 -->|cites| N6
+  N2 -.->|reusesProtocol| N1
+  N3 -.->|reusesProtocol| N1
+  N4 -.->|reusesProtocol| N1
+  N5 -.->|reusesProtocol| N1
+  N6 -.->|reusesProtocol| N1
+  N7 -.->|reusesProtocol| N1
+  N8 -.->|reusesProtocol| N1
+  N9 -.->|reusesProtocol| N1
+  N10 -.->|reusesProtocol| N1
+  N11 -.->|reusesProtocol| N1
+  N8 -.->|reusesProtocol| N6
+  N9 -.->|reusesProtocol| N4

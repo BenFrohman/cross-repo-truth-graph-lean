@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/BenFrohman/cross-repo-truth-graph-lean",
+  "paper_path": "paper/main.tex",
+  "paper_sha256": "02eaf43045123e715c6350ec1dc294fb6b0dc8a4bd6e1857902977f1e7d64980",
+  "formal_claim_sha256": "884b135784fae1d202d39645a004ac99ad5bd14e78d722e0393a4dff79c9a662",
+  "paper_claim_sha256": "b0fede463c143381aa883909aaa248fc8829786748285f3048c7416082685d82",
+  "toolchain": "leanprover/lean4:v4.26.0",
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "locked_by": "Benjamin Stanley Frohman",
+  "locked_on": "2026-12-27",
+  "status": "locked"
+}

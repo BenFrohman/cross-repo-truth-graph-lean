@@ -1,0 +1,20 @@
+name = "cross-repo-truth-graph-lean"
+version = "1.0.0"
+defaultTargets = ["TruthGraph"]
+
+[[require]]
+name = "lean4checker"
+git = "https://github.com/leanprover/lean4checker.git"
+rev = "v4.26.0"
+
+[[lean_lib]]
+name = "TruthGraph"
+roots = [
+  "TruthGraph",
+  "TruthGraph.Model",
+  "TruthGraph.Invariants",
+  "TruthGraph.DriftDetection",
+  "TruthGraph.ProgramSnapshot",
+  "TruthGraph.Semantics",
+  "TruthGraph.VerifyAxioms"
+]

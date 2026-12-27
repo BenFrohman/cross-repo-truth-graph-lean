@@ -1,0 +1,143 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Cross-Repo Truth Graph: Machine-Checked Zero-Drift Verification Across a Multi-Repository Lean 4 and Zenodo Research Program},
+  pdfauthor={Benjamin Stanley Frohman}
+}
+
+\title{\textbf{Cross-Repo Truth Graph: Machine-Checked Zero-Drift Verification Across a Multi-Repository Lean 4 and Zenodo Research Program}}
+\author{Benjamin Stanley Frohman\\
+\small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718} \quad $\cdot$ \quad
+Repository: \href{https://github.com/BenFrohman/cross-repo-truth-graph-lean}{\texttt{BenFrohman/cross-repo-truth-graph-lean}}\\
+\small Zenodo DOI: \texttt{10.5281/zenodo.RESERVED\_ON\_DEPOSIT} \quad $\cdot$ \quad License: Apache-2.0}
+\date{December 27, 2026 (v1.0.0)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Large-scale formalization programs routinely suffer from silent provenance drift between machine-checked proof repositories, prose LaTeX manuscripts, continuous-integration logs, and archival DOI records. We introduce the \emph{Cross-Repo Truth Graph}, a pure Lean 4 (\texttt{v4.26.0}) formalization and automated Python CI verifier that jointly certifies theorems, GPG-signed GitHub commits, external \texttt{lean4checker} replays, locked \texttt{main.tex} SHA-256 digests, and Zenodo Version/Concept DOIs across a multi-repository research program. Our formal core establishes per-node soundness, global DOI and node-ID uniqueness, referential integrity, strict continuation-edge DAG acyclicity, compositional monotonicity, drift-detection completeness across eight drift classes (D1--D8), and strict gate necessity via eight single-gate ablation witnesses (A1--A8). Instantiating the model on all 11 published repositories of our 2026 Lean 4 research program, Lean 4 machine-checks \texttt{verifyGraph programGraph11 = true} with zero drift across 11 repositories, 18 provenance edges, 597 audited standard-axiom theorems, 170 \texttt{lean4checker}-replayed modules, 155 Semantics Lock conjuncts, and 376 live Zenodo archival files. All 65 audited theorems in this repository depend solely on standard Lean 4 axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}, and are independently replayed by \texttt{lean4checker}.
+\end{abstract}
+
+\section{Introduction}
+Reproducible computational and formal research requires more than compiling proofs in isolation \cite{peng2011reproducible,di2017software}. When a research program spans many independent Lean 4 \cite{moura2021lean4,mathlib2020} repositories and archival Zenodo records \cite{zenodo_invenio,druskat2021cff}, four recurring failure modes undermine end-to-end trust: (i) \emph{Lean-to-LaTeX drift}, where prose manuscripts diverge from locked theorem statements after a revision; (ii) \emph{repo-to-Zenodo drift}, where repository metadata cites an outdated or mismatched Version DOI or Concept DOI; (iii) \emph{CI and kernel-replay drift}, where unsigned commits, red workflows, \texttt{sorry} placeholders, non-standard axioms, or unverified \texttt{.olean} artifacts slip into archival bundles; and (iv) \emph{cross-repository lineage drift}, where duplicate DOIs, dangling references, or cyclic continuation chains corrupt program-level provenance.
+
+To eliminate these failure modes mechanically, we formalize the \emph{Cross-Repo Truth Graph} in pure Lean 4 (\texttt{leanprover/lean4:v4.26.0}, with zero Mathlib dependency) and pair it with an automated Python verifier (\texttt{src/truth\_graph\_verifier.py}) that validates both offline snapshots and live public GitHub and Zenodo API endpoints. We instantiate the truth graph on all 11 published repositories in our 2026 formal verification program \cite{frohman2026p2q,frohman2026bsdaudit,frohman2026bsdhardened,frohman2026softmax,frohman2026ppv,frohman2026wasm,frohman2026pde,frohman2026mldsa,frohman2026spectral,frohman2026gauntlet,frohman2026hardware}, proving zero drift across the entire program.
+
+\section{Formal Model and Global Invariants}
+In \texttt{TruthGraph/Model.lean}, a repository node \texttt{RepoNode} records its integer identifier \texttt{nodeId}, GPG commit verification flag \texttt{commitSigned}, green-CI status \texttt{ciGreen}, \texttt{sorryCount}, \texttt{standardAxiomsOnly}, \texttt{lean4CheckerModules}, \texttt{auditedTheorems}, \texttt{semanticsConjuncts}, \texttt{zenodoFileCount}, locked and live manuscript hash digests (\texttt{lockedTexHash}, \texttt{liveTexHash}), and repository vs.\ Zenodo Version and Concept DOI identifiers. Directed edges \texttt{ProvenanceEdge} carry endpoints \texttt{(src, dst)} and kind \texttt{EdgeKind} $\in \{\texttt{continues}, \texttt{cites}, \texttt{reusesProtocol}\}$.
+
+The executable verifier \texttt{verifyGraph : TruthGraph -> Bool} conjoins: (1) \texttt{allNodesValid}, requiring every node to satisfy all eight per-node checks (signed commit, green CI, zero \texttt{sorry} with standard axioms only, positive \texttt{lean4checker} module count, exact locked-vs-live manuscript hash match, positive matching Version DOI, positive matching Concept DOI, and positive Semantics Lock conjunct count); (2) pairwise uniqueness of \texttt{nodeId}, \texttt{zenodoVersionDoi}, and \texttt{zenodoConceptDoi} via \texttt{allDistinct}; (3) \texttt{edgesReferentiallyValid}, ensuring every edge endpoint resolves to a node in the graph; and (4) \texttt{continuesAcyclic}, certifying strict topological ordering ($\texttt{dst} < \texttt{src}$) on all \texttt{continues} edges.
+
+In \texttt{TruthGraph/Invariants.lean}, we prove:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+  \item \textbf{Per-Node Soundness:} \texttt{verifyGraph g = true} implies every node $n \in g.\texttt{nodes}$ has \texttt{commitSigned = true}, \texttt{ciGreen = true}, \texttt{sorryCount = 0}, \texttt{standardAxiomsOnly = true}, $0 < n.\texttt{lean4CheckerModules}$, $n.\texttt{lockedTexHash} = n.\texttt{liveTexHash}$, matching positive Version and Concept DOIs, and $0 < n.\texttt{semanticsConjuncts}$.
+  \item \textbf{Global Graph Invariants:} \texttt{verifyGraph g = true} implies \texttt{List.Nodup} on node IDs, Version DOIs, and Concept DOIs; referential validity of all edges; strict inequality $e.\texttt{dst} < e.\texttt{src}$ for every \texttt{continues} edge; absence of \texttt{continues} self-loops ($e.\texttt{src} \neq e.\texttt{dst}$); and absence of 2-cycles in \texttt{continues} edges.
+  \item \textbf{Compositional Monotonicity:} The empty graph is valid (\texttt{verifyGraph} $\langle [], [] \rangle = \texttt{true}$); dropping edges preserves validity; inserting any valid non-colliding node preserves validity (\texttt{verifyGraph\_add\_node}); and inserting any referentially valid acyclic edge preserves validity (\texttt{verifyGraph\_add\_edge}).
+\end{itemize}
+
+\section{Drift-Detection Completeness and Strict Gate Necessity}
+In \texttt{TruthGraph/DriftDetection.lean}, we prove two complementary security properties:
+
+\textbf{1. Completeness across Eight Drift Classes (D1--D8).} For any truth graph $g$, the verifier returns \texttt{false} whenever any node or edge exhibits:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.5pt,label=D\arabic*.]
+  \item \emph{Lean-to-LaTeX hash drift:} $n.\texttt{lockedTexHash} \neq n.\texttt{liveTexHash}$;
+  \item \emph{Version DOI drift:} $n.\texttt{repoVersionDoi} \neq n.\texttt{zenodoVersionDoi}$;
+  \item \emph{Unsigned commit:} $n.\texttt{commitSigned} = \texttt{false}$;
+  \item \emph{Red CI:} $n.\texttt{ciGreen} = \texttt{false}$;
+  \item \emph{Axiom/sorry breach:} $0 < n.\texttt{sorryCount} \lor n.\texttt{standardAxiomsOnly} = \texttt{false}$;
+  \item \emph{Missing kernel replay:} $n.\texttt{lean4CheckerModules} = 0$;
+  \item \emph{Duplicate Version DOI collision:} $\neg (g.\texttt{nodes.map RepoNode.zenodoVersionDoi}).\texttt{Nodup}$;
+  \item \emph{Lineage corruption:} any \texttt{continues} edge with $e.\texttt{src} \le e.\texttt{dst}$ (D8a) or any dangling edge whose source or target is absent from $g.\texttt{nodes}$ (D8b).
+\end{enumerate}
+
+\textbf{2. Strict Gate Necessity (Ablations A1--A8).} To prove that none of the eight gates is redundant, we define the ablated verifier \texttt{verifyGraphAblated k} dropping gate $k \in \{1,\dots,8\}$ and construct eight explicit drift witnesses \texttt{witnessD1}--\texttt{witnessD8}. Theorem \texttt{all\_eight\_gates\_strictly\_necessary} machine-checks that for every $k \in \{1,\dots,8\}$, \texttt{verifyGraph witnessDk = false} while \texttt{verifyGraphAblated k witnessDk = true}. Thus every gate is strictly necessary to block its corresponding drift class.
+
+\section{Machine-Checked 11-Repository Program Snapshot}
+In \texttt{TruthGraph/ProgramSnapshot.lean}, we embed all 11 published repositories of our 2026 Lean 4 and Zenodo program (\texttt{programGraph11}) together with 18 directed provenance edges (3 \texttt{continues}, 3 \texttt{cites}, and 12 \texttt{reusesProtocol} edges, including \texttt{bsd-hardened-formalization} continuing \texttt{openai-bsd-adversarial-audit}). Table~\ref{tab:program} summarizes the live-verified program metrics.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{rlrrrr}
+\toprule
+\textbf{\#} & \textbf{Repository (Zenodo ID)} & \textbf{Thms} & \textbf{L4C} & \textbf{Conj} & \textbf{Files} \\
+\midrule
+1 & \texttt{p2q-regime2} (25687071) & 178 & 103 & 3 & 31 \\
+2 & \texttt{openai-bsd-adv-audit} (25686806) & 13 & 6 & 6 & 18 \\
+3 & \texttt{bsd-hardened-form.} (25687146) & 21 & 7 & 8 & 18 \\
+4 & \texttt{verified-softmax} (25689151) & 31 & 5 & 5 & 22 \\
+5 & \texttt{cleanroom-ioannidis} (25689909) & 45 & 6 & 9 & 34 \\
+6 & \texttt{verified-wasm-filter} (25690887) & 48 & 8 & 14 & 39 \\
+7 & \texttt{certified-pde-twin} (25691968) & 48 & 6 & 15 & 37 \\
+8 & \texttt{verified-ml-dsa-pq} (25693126) & 60 & 7 & 20 & 43 \\
+9 & \texttt{mathlib-spectral-loc} (25694035) & 46 & 8 & 27 & 42 \\
+10 & \texttt{anti-reward-gauntlet} (25694872) & 54 & 6 & 25 & 40 \\
+11 & \texttt{spec-to-ci-hardware} (25696094) & 53 & 8 & 23 & 52 \\
+\midrule
+\textbf{All} & \textbf{11 repositories, 18 edges} & \textbf{597} & \textbf{170} & \textbf{155} & \textbf{376} \\
+\bottomrule
+\end{tabular}
+\caption{Machine-checked 11-repository snapshot (\texttt{programGraph11}) verified on 2026-12-27. All 11 repositories pass GPG commit verification, 100\% green CI (52/52 workflows), exact locked-vs-live manuscript SHA-256 checks, and live Zenodo HTTP 200 DOI and file-count checks.}
+\label{tab:program}
+\end{table}
+
+Lean 4 directly certifies \texttt{programGraph11\_node\_count} ($=11$), \texttt{programGraph11\_edge\_count} ($=18$), \texttt{programGraph11\_verified} (\texttt{verifyGraph programGraph11 = true}), \texttt{programGraph11\_total\_theorems} ($=597$), \texttt{programGraph11\_total\_lean4checker} ($=170$), \texttt{programGraph11\_total\_semantics\_conjuncts} ($=155$), \texttt{programGraph11\_total\_zenodo\_files} ($=376$), \texttt{programGraph11\_all\_continues\_acyclic}, \texttt{programGraph11\_bsd\_continuation\_present}, and \texttt{programGraph11\_zero\_drift\_all\_nodes}.
+
+\section{Automated Verifier, Live Audit, and Truth Gate}
+The companion CLI \texttt{src/truth\_graph\_verifier.py} implements the exact same eight-gate verification specification in Python, exports the Mermaid DAG \texttt{graph/program\_truth\_graph.mmd}, and executes live public API checks against \texttt{zenodo.org/api/records/<id>} and \texttt{api.github.com/repos/<repo>/commits/<sha>}. Running \texttt{--verify-live} on 2026-12-27 produced \texttt{graph/live\_audit\_receipt.json} confirming 11/11 live passes (HTTP 200, exact Version/Concept DOI match, exact file-count match, exact title match, and GPG \texttt{verified: true}). The \texttt{pytest} suite (\texttt{tests/test\_truth\_graph.py}) passes 15/15 tests, covering snapshot verification, Mermaid synchronization, all 8 drift-injection mutations (D1--D8), all 8 single-gate ablation bypasses (A1--A8), and 500/500 randomized multi-drift fuzz cases.
+
+Finally, \texttt{TruthGraph/Semantics.lean} binds the formal theorem conjunction \texttt{formal\_claim} to an independent prose transcription \texttt{paper\_claim} via a non-trivial equivalence \texttt{intended\_correspondence : formal\_claim <-> paper\_claim}, locked to the SHA-256 digest of \texttt{paper/main.tex} in \texttt{truth-gate.lock.json}. Four GitHub Actions workflows (\texttt{Lean 4 CI}, \texttt{Truth Gate}, \texttt{Truth Graph CI}, and \texttt{Citation check}) enforce every invariant continuously.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Class} & \textbf{Injected Drift} & \textbf{Lean Theorem} & \textbf{Ablation} \\
+\midrule
+D1 & \texttt{lockedTexHash} $\neq$ \texttt{liveTexHash} & \texttt{drift\_D1\_tex\_hash\_rejected} & A1 (\texttt{gate\_A1}) \\
+D2 & \texttt{repoVersionDoi} $\neq$ \texttt{zenodoVersionDoi} & \texttt{drift\_D2\_version\_doi\_rejected} & A2 (\texttt{gate\_A2}) \\
+D3 & \texttt{commitSigned = false} & \texttt{drift\_D3\_unsigned\_commit\_rejected} & A3 (\texttt{gate\_A3}) \\
+D4 & \texttt{ciGreen = false} & \texttt{drift\_D4\_red\_ci\_rejected} & A4 (\texttt{gate\_A4}) \\
+D5 & \texttt{sorryCount > 0} $\lor$ non-std axiom & \texttt{drift\_D5\_sorry\_or\_axiom\_rejected} & A5 (\texttt{gate\_A5}) \\
+D6 & \texttt{lean4CheckerModules = 0} & \texttt{drift\_D6\_missing\_lean4checker\_rejected} & A6 (\texttt{gate\_A6}) \\
+D7 & Duplicate Version DOI collision & \texttt{drift\_D7\_duplicate\_doi\_rejected} & A7 (\texttt{gate\_A7}) \\
+D8 & Cyclic \texttt{continues} / dangling edge & \texttt{drift\_D8a/D8b\_...\_rejected} & A8 (\texttt{gate\_A8}) \\
+\bottomrule
+\end{tabular}
+\caption{Complete taxonomy of the eight drift classes (D1--D8) and corresponding strict single-gate necessity ablations (A1--A8), each proved in \texttt{TruthGraph/DriftDetection.lean} and cross-tested in \texttt{tests/test\_truth\_graph.py}.}
+\label{tab:drift}
+\end{table}
+
+\section{Conclusion and Reproducibility}
+The Cross-Repo Truth Graph closes the verification loop across an entire multi-repository formalization program. Rather than trusting manual README tables or unlinked archival uploads, every repository node is bound by a machine-checked specification (\texttt{TruthGraph/Model.lean}, \texttt{Invariants.lean}, \texttt{DriftDetection.lean}, and \texttt{ProgramSnapshot.lean}) and continuously audited against live GitHub and Zenodo endpoints. All 65 theorems in this repository compile under \texttt{leanprover/lean4:v4.26.0} with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and only standard Lean 4 axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with 7/7 modules independently replayed by \texttt{lean4checker}.
+
+To reproduce all formal proofs, live provenance checks, and unit/fuzz tests from a clean checkout:
+\begin{verbatim}
+lake build
+lake env lean TruthGraph/VerifyAxioms.lean
+lake exe lean4checker TruthGraph TruthGraph.Model \
+  TruthGraph.Invariants TruthGraph.DriftDetection \
+  TruthGraph.ProgramSnapshot TruthGraph.Semantics \
+  TruthGraph.VerifyAxioms
+python3 src/truth_graph_verifier.py \
+  --verify-snapshot graph/program_truth_graph.json
+pytest -v
+\end{verbatim}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

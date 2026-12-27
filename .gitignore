@@ -1,0 +1,13 @@
+.lake/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+*.tmp
+.DS_Store
