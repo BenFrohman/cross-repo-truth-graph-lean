@@ -6,13 +6,14 @@
 [![Citation check](https://github.com/BenFrohman/cross-repo-truth-graph-lean/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/cross-repo-truth-graph-lean/actions/workflows/citation-check.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0006--7068--3718-A6CE39.svg)](https://orcid.org/0009-0006-7068-3718)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25696981.svg)](https://doi.org/10.5281/zenodo.25696981)
 
 **Machine-checked zero-drift verification across a multi-repository Lean 4 and Zenodo research program.**
 
 Author: **Benjamin Stanley Frohman** ([ORCID 0009-0006-7068-3718](https://orcid.org/0009-0006-7068-3718))
-Zenodo DOI: `10.5281/zenodo.RESERVED_ON_DEPOSIT`
+**Zenodo Archive:** [10.5281/zenodo.25696981](https://doi.org/10.5281/zenodo.25696981) (Version 1.0.0) · Concept DOI: [10.5281/zenodo.25696980](https://doi.org/10.5281/zenodo.25696980) · Record: [https://zenodo.org/records/25696981](https://zenodo.org/records/25696981)
 Toolchain: `leanprover/lean4:v4.26.0` (pure Lean 4, zero Mathlib dependency)
-Locked Paper: `paper/main.tex` (SHA-256 `02eaf43045123e715c6350ec1dc294fb6b0dc8a4bd6e1857902977f1e7d64980`)
+Locked Paper: `paper/main.tex` (SHA-256 `00580ab49a3b6f6628e016b6281b70706c50df1c1c173667221e5776edccf878`)
 
 ---
 
@@ -23,7 +24,7 @@ Locked Paper: `paper/main.tex` (SHA-256 `02eaf43045123e715c6350ec1dc294fb6b0dc8a
 | Component | Artifact | Verification Scope |
 | :--- | :--- | :--- |
 | **Pure Lean 4 Core** | `TruthGraph/` (7 modules) | **65 audited theorems**, zero `sorry`/`admit`/`native_decide`, standard axioms only, **7/7 `lean4checker`** replay |
-| **Semantics Lock** | `TruthGraph/Semantics.lean` | **24-conjunct** independent `paper_claim` bound to `formal_claim` via non-trivial `intended_correspondence` |
+| **Semantics Lock** | `TruthGraph/Semantics.lean` | **27-conjunct** independent `paper_claim` bound to `formal_claim` via non-trivial `intended_correspondence` |
 | **Drift Taxonomy** | `TruthGraph/DriftDetection.lean` | Completeness across **8 drift classes (D1–D8)** and strict gate necessity via **8 single-gate ablations (A1–A8)** |
 | **Live Program Graph** | `graph/program_truth_graph.json` | **11 repositories**, **18 edges**, **597 theorems**, **170 `lean4checker` modules**, **155 conjuncts**, **376 Zenodo files** |
 | **Automated Verifier** | `src/truth_graph_verifier.py` | Offline snapshot check, Mermaid DAG export, and **11/11 live GitHub + Zenodo API audit** (`graph/live_audit_receipt.json`) |
@@ -78,7 +79,7 @@ python3 scripts/citation_check.py --check
 
 ## Citation
 
-If you use this formalization, verifier, or provenance graph, please cite [`CITATION.cff`](CITATION.cff) or use the BibTeX entry below (Zenodo DOI placeholder `10.5281/zenodo.RESERVED_ON_DEPOSIT` will be stamped upon archival deposit):
+If you use this formalization, verifier, or provenance graph, please cite [`CITATION.cff`](CITATION.cff) or use the BibTeX entry below (Zenodo Version DOI: [`10.5281/zenodo.25696981`](https://doi.org/10.5281/zenodo.25696981); Concept DOI: `10.5281/zenodo.25696980`):
 
 ```bibtex
 @software{frohman2026truthgraph,
@@ -88,7 +89,7 @@ If you use this formalization, verifier, or provenance graph, please cite [`CITA
   version = {1.0.0},
   license = {Apache-2.0},
   url     = {https://github.com/BenFrohman/cross-repo-truth-graph-lean},
-  doi     = {10.5281/zenodo.RESERVED_ON_DEPOSIT}
+  doi     = {10.5281/zenodo.25696981}
 }
 ```
 

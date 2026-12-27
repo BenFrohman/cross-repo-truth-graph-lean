@@ -4,11 +4,36 @@
   independent, honest transcription of every formal claim in paper/main.tex.
 
   Locked paper file : paper/main.tex
-  Locked paper SHA256: 02eaf43045123e715c6350ec1dc294fb6b0dc8a4bd6e1857902977f1e7d64980
+  Locked paper SHA256: 00580ab49a3b6f6628e016b6281b70706c50df1c1c173667221e5776edccf878
 -/
 import TruthGraph.ProgramSnapshot
 
 namespace TruthGraph
+
+
+/-- Count provenance edges of a given kind. -/
+def countEdgesOfKind (es : List ProvenanceEdge) (k : EdgeKind) : Nat :=
+  (es.filter (fun e => e.kind == k)).length
+
+/-- Per-node quantitative row recorded in Table 1 of paper/main.tex:
+    (nodeId, Version DOI record, Concept DOI record, audited theorems,
+     lean4checker modules, Semantics Lock conjuncts, Zenodo files). -/
+def snapshotRow (n : RepoNode) : Nat × Nat × Nat × Nat × Nat × Nat × Nat :=
+  (n.nodeId, n.zenodoVersionDoi, n.zenodoConceptDoi, n.auditedTheorems,
+   n.lean4CheckerModules, n.semanticsConjuncts, n.zenodoFileCount)
+
+def programSnapshotRows : List (Nat × Nat × Nat × Nat × Nat × Nat × Nat) :=
+  [(1, 25687071, 22713135, 178, 103, 3, 31),
+   (2, 25686806, 25686805, 13, 6, 6, 18),
+   (3, 25687146, 25687145, 21, 7, 8, 18),
+   (4, 25689151, 25689150, 31, 5, 5, 22),
+   (5, 25689909, 25689908, 45, 6, 9, 34),
+   (6, 25690887, 25690886, 48, 8, 14, 39),
+   (7, 25691968, 25691967, 48, 6, 15, 37),
+   (8, 25693126, 25693125, 60, 7, 20, 43),
+   (9, 25694035, 25694034, 46, 8, 27, 42),
+   (10, 25694872, 25694871, 54, 6, 25, 40),
+   (11, 25696094, 25696093, 53, 8, 23, 52)]
 
 /-- Formal Lean 4 theorem bundle established across TruthGraph.Model,
     TruthGraph.Invariants, TruthGraph.DriftDetection, and TruthGraph.ProgramSnapshot. -/
@@ -74,11 +99,18 @@ def formal_claim : Prop :=
     n.sorryCount = 0 ∧
     n.standardAxiomsOnly = true ∧
     0 < n.lean4CheckerModules ∧
-    0 < n.semanticsConjuncts)
+    0 < n.semanticsConjuncts) ∧
+  (∀ g e₁ e₂, verifyGraph g = true → e₁ ∈ g.edges → e₂ ∈ g.edges →
+    e₁.kind = EdgeKind.continues → e₂.kind = EdgeKind.continues →
+    e₁.dst = e₂.src → e₂.dst = e₁.src → False) ∧
+  (countEdgesOfKind programGraph11.edges EdgeKind.continues = 3 ∧
+   countEdgesOfKind programGraph11.edges EdgeKind.cites = 3 ∧
+   countEdgesOfKind programGraph11.edges EdgeKind.reusesProtocol = 12) ∧
+  (programGraph11.nodes.map snapshotRow = programSnapshotRows)
 
 /-- Independent prose transcription of the claims stated in paper/main.tex
     (Abstract, Sections 2-6, Tables 1-2; file: paper/main.tex;
-     sha256: 02eaf43045123e715c6350ec1dc294fb6b0dc8a4bd6e1857902977f1e7d64980):
+     sha256: 00580ab49a3b6f6628e016b6281b70706c50df1c1c173667221e5776edccf878):
 
     "Our formal core establishes per-node soundness, global DOI and node-ID
     uniqueness, referential integrity, strict continuation-edge DAG acyclicity,
@@ -178,7 +210,17 @@ def paper_claim : Prop :=
       nodeExists g.nodes e.dst = true → edgeAcyclicOk e = true →
       verifyGraph ⟨g.nodes, e :: g.edges⟩ = true) ∧
    (∀ g, verifyGraph g = true → verifyGraph ⟨g.nodes, []⟩ = true) ∧
-   verifyGraph ⟨[], []⟩ = true)
+   verifyGraph ⟨[], []⟩ = true) ∧
+  -- (25) Absence of 2-cycles among continues edges
+  (∀ g e₁ e₂, verifyGraph g = true → e₁ ∈ g.edges → e₂ ∈ g.edges →
+    e₁.kind = EdgeKind.continues → e₂.kind = EdgeKind.continues →
+    e₁.dst = e₂.src → e₂.dst = e₁.src → False) ∧
+  -- (26) Edge-kind breakdown: 3 continues, 3 cites, 12 reusesProtocol
+  (countEdgesOfKind programGraph11.edges EdgeKind.continues = 3 ∧
+   countEdgesOfKind programGraph11.edges EdgeKind.cites = 3 ∧
+   countEdgesOfKind programGraph11.edges EdgeKind.reusesProtocol = 12) ∧
+  -- (27) Exact per-repository Table 1 rows (DOI, theorems, lean4checker, conjuncts, files)
+  (programGraph11.nodes.map snapshotRow = programSnapshotRows)
 
 theorem intended_correspondence : formal_claim ↔ paper_claim := by
   constructor
@@ -186,9 +228,9 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
     rcases h with
       ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
        h12, h13, h14, h15, h16, h17, h18, h19, h20,
-       h21, h22, h23, h24⟩
+       h21, h22, h23, h24, h25, h26, h27⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact ⟨h21.2.1, h21.2.2, h21.1⟩
     · exact ⟨h22.2.2.2, h22.2.2.1, h22.2.1, h22.1⟩
     · exact ⟨h23.2, h23.1⟩
@@ -222,12 +264,16 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
     · intro g e hg he; exact And.symm (h9 g e hg he)
     · intro g e hg he hk; exact And.symm (h10 g e hg he hk)
     · exact ⟨h11.2.2.2, h11.2.2.1, h11.2.1, h11.1⟩
+    · exact h25
+    · exact h26
+    · exact h27
   · intro p
     rcases p with
       ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13,
-       p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24⟩
+       p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24,
+       p25, p26, p27⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact p14
     · exact p15
     · intro g n hg hn; exact And.symm (p16 g n hg hn)
@@ -261,10 +307,13 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
       have hz := p4 n hn
       exact ⟨hz.2.2.2.2.2.2.2, hz.2.2.2.2.2.2.1, hz.2.2.2.2.2.1, hz.2.2.2.2.1,
              hz.2.2.2.1, hz.2.2.1, hz.2.1, hz.1⟩
+    · exact p25
+    · exact p26
+    · exact p27
 
 theorem formal_claim_holds : formal_claim := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-          ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+          ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact fun _ _ hg hn => verifyGraph_sound_signed hg hn
   · exact fun _ _ hg hn => verifyGraph_sound_ci hg hn
   · exact fun _ _ hg hn => ⟨verifyGraph_sound_zero_sorry hg hn, verifyGraph_sound_std_axioms hg hn⟩
@@ -294,6 +343,10 @@ theorem formal_claim_holds : formal_claim := by
            programGraph11_total_semantics_conjuncts, programGraph11_total_zenodo_files⟩
   · exact ⟨programGraph11_all_continues_acyclic, programGraph11_bsd_continuation_present⟩
   · exact programGraph11_zero_drift_all_nodes
+  · exact fun _ _ _ hg h1 h2 hk1 hk2 h12 h21 =>
+      verifyGraph_no_continues_2cycle hg h1 h2 hk1 hk2 h12 h21
+  · exact ⟨by decide, by decide, by decide⟩
+  · rfl
 
 theorem paper_claim_holds : paper_claim :=
   intended_correspondence.mp formal_claim_holds

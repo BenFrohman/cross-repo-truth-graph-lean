@@ -6,6 +6,7 @@ version: 1.0.0
 date-released: "2026-12-27"
 license: Apache-2.0
 repository-code: "https://github.com/BenFrohman/cross-repo-truth-graph-lean"
+doi: "10.5281/zenodo.25696981"
 url: "https://github.com/BenFrohman/cross-repo-truth-graph-lean"
 authors:
   - family-names: Frohman
