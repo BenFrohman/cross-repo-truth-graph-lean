@@ -16,5 +16,6 @@ roots = [
   "TruthGraph.DriftDetection",
   "TruthGraph.ProgramSnapshot",
   "TruthGraph.Semantics",
-  "TruthGraph.VerifyAxioms"
+  "TruthGraph.VerifyAxioms",
+  "Lean4LeanFreshCheck"
 ]
